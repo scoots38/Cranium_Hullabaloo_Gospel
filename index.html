@@ -20,8 +20,23 @@
             "audio/joseph_smith/could_not_deny_it.mp3",
             "audio/president_oaks/oaks.mp3",
         ];
+        const backgroundMusic = [
+            "audio/background_music/i_am_a_child_of_god.mp3",
+            "audio/background_music/my_heavenly_father_loves_me.mp3",
+            "audio/background_music/when_the_savior_comes_again.mp3",
+        ];
+        let backgroundAudio;
 
         document.getElementById("playButton").addEventListener("click", function() {
+            if (backgroundAudio) {
+                backgroundAudio.pause();
+            }
+
+            const randomTrack = backgroundMusic[Math.floor(Math.random() * backgroundMusic.length)];
+            backgroundAudio = new Audio(randomTrack);
+            backgroundAudio.loop = true;
+            backgroundAudio.volume = 0.5;
+            backgroundAudio.play();
 
             // Make a copy so we can shuffle it
             let shuffled = [...noises];
