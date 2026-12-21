@@ -80,5 +80,5 @@ if __name__ == "__main__":
         amplify_m4a(
             input_path=voice_recording,
             output_path=voice_recording,
-            gain_db=12.0,
+            gain_db=-3.0,
         )
