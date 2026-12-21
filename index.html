@@ -14,14 +14,14 @@
 <body>
     <h1>Welcome to Gospel Hullabaloo!</h1>
     <button id="playButton">Play Game</button>
+    <p id="gameStatus" role="status" aria-live="polite">Ready to play.</p>
 
     <script src="pads.js"></script>
     <script>
         const pads = window.padData;
-        const noises = [
-            "audio/prophets/joseph_smith/could_not_deny_it.mp3",
-            "audio/prophets/president_oaks/oaks.mp3",
-        ];
+        const movementMethods = window.movementMethods;
+        const destinationOptions = window.destinationOptions;
+        const roundLengths = window.roundConfig.directionCountOptions;
         const backgroundMusic = [
             "audio/background_music/i_am_a_child_of_god.mp3",
             "audio/background_music/my_heavenly_father_loves_me.mp3",
@@ -35,56 +35,229 @@
             "audio/background_music/the_priesthood_is_restored.mp3",
             "audio/background_music/we_thank_thee_o_god_for_a_prophet.mp3",
         ];
-        let backgroundAudio;
+        const gameStatus = document.getElementById("gameStatus");
+        const playButton = document.getElementById("playButton");
+        const activeAudio = new Map();
+        const activeTimers = new Map();
         let audioContext;
+        let currentRun = 0;
+        let backgroundPlayer;
 
-        function playAudio(audio, volume) {
-            if (!audioContext) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                audioContext = new AudioContext();
+        function chooseRandom(items, description) {
+            if (!Array.isArray(items) || items.length === 0) {
+                throw new Error(`No ${description} are configured.`);
             }
+
+            return items[Math.floor(Math.random() * items.length)];
+        }
+
+        function resolveAudioUrl(path) {
+            if (typeof path !== "string" || path.length === 0) {
+                throw new Error("An audio file path is missing.");
+            }
+
+            const audioPathIndex = path.indexOf("/audio/");
+            const relativePath = audioPathIndex >= 0
+                ? path.slice(audioPathIndex + 1)
+                : path;
+
+            return new URL(relativePath, document.baseURI).href;
+        }
+
+        function getAudioContext() {
+            if (!audioContext) {
+                const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextConstructor) {
+                    throw new Error("This browser does not support audio playback.");
+                }
+
+                audioContext = new AudioContextConstructor();
+            }
+
+            return audioContext;
+        }
+
+        function playAudio(path, volume = 1, loop = false) {
+            const audio = new Audio(resolveAudioUrl(path));
+            audio.preload = "auto";
+            audio.loop = loop;
 
             const source = audioContext.createMediaElementSource(audio);
             const gain = audioContext.createGain();
             gain.gain.value = volume;
             source.connect(gain).connect(audioContext.destination);
 
-            audioContext.resume();
-            audio.play();
-        }
+            let settled = false;
+            let finish;
+            const playback = new Promise((resolve, reject) => {
+                finish = (error) => {
+                    if (settled) {
+                        return;
+                    }
 
-        document.getElementById("playButton").addEventListener("click", function() {
-            if (backgroundAudio) {
-                backgroundAudio.pause();
+                    settled = true;
+                    audio.removeEventListener("ended", onEnded);
+                    audio.removeEventListener("error", onError);
+                    activeAudio.delete(audio);
+
+                    if (error) {
+                        audio.pause();
+                        reject(error);
+                    } else {
+                        resolve();
+                    }
+                };
+            });
+
+            const onEnded = () => finish();
+            const onError = () => finish(new Error(`Unable to play audio file: ${path}`));
+            const stop = () => {
+                audio.pause();
+                finish();
+            };
+
+            activeAudio.set(audio, stop);
+            audio.addEventListener("ended", onEnded);
+            audio.addEventListener("error", onError);
+
+            try {
+                const playRequest = audio.play();
+                if (playRequest) {
+                    playRequest.catch((error) => {
+                        finish(new Error(`Unable to start audio file: ${path}. ${error.message}`));
+                    });
+                }
+            } catch (error) {
+                finish(error);
             }
 
-            const randomTrack = backgroundMusic[Math.floor(Math.random() * backgroundMusic.length)];
-            backgroundAudio = new Audio(randomTrack);
-            backgroundAudio.loop = true;
-            playAudio(backgroundAudio, 0.5);
+            return { playback, stop };
+        }
 
-            // Make a copy so we can shuffle it
-            let shuffled = [...noises];
+        function wait(milliseconds) {
+            return new Promise((resolve) => {
+                const timer = setTimeout(() => {
+                    activeTimers.delete(timer);
+                    resolve();
+                }, milliseconds);
 
-            // Shuffle the five noises
-            shuffled.sort(() => Math.random() - 0.5);
+                activeTimers.set(timer, () => {
+                    clearTimeout(timer);
+                    activeTimers.delete(timer);
+                    resolve();
+                });
+            });
+        }
 
-            // Play them one after another
-            let index = 0;
+        function stopCurrentPlayback() {
+            for (const stop of [...activeAudio.values()]) {
+                stop();
+            }
 
-            function playNext() {
-                if (index >= shuffled.length) {
+            for (const cancel of [...activeTimers.values()]) {
+                cancel();
+            }
+
+            backgroundPlayer = undefined;
+        }
+
+        function handleGameError(run, error) {
+            if (run !== currentRun) {
+                return;
+            }
+
+            currentRun++;
+            stopCurrentPlayback();
+            gameStatus.textContent = `Game stopped: ${error.message}`;
+            console.error(error);
+        }
+
+        async function playGame(run, contextReady) {
+            const intro = chooseRandom(window.openingPhrase, "opening audio");
+            const introPlayer = playAudio(intro.audio);
+            await Promise.all([contextReady, introPlayer.playback]);
+            if (run !== currentRun) {
+                return;
+            }
+
+            const musicPath = chooseRandom(backgroundMusic, "background music");
+            backgroundPlayer = playAudio(musicPath, 0.5, true);
+            backgroundPlayer.playback.catch((error) => handleGameError(run, error));
+
+            const directionCount = chooseRandom(roundLengths, "round lengths");
+            let finalDestination;
+
+            for (let index = 0; index < directionCount; index++) {
+                const movement = chooseRandom(movementMethods, "movement methods");
+                finalDestination = chooseRandom(destinationOptions, "destinations");
+                gameStatus.textContent = `Direction ${index + 1} of ${directionCount}`;
+
+                await playAudio(movement.audio).playback;
+                if (run !== currentRun) {
                     return;
                 }
 
-                const audio = new Audio(shuffled[index]);
-                index++;
+                await playAudio(finalDestination.audio).playback;
+                if (run !== currentRun) {
+                    return;
+                }
 
-                audio.addEventListener("ended", playNext);
-                playAudio(audio, 1);
+                gameStatus.textContent = "Follow the direction.";
+                await wait(10000);
+                if (run !== currentRun) {
+                    return;
+                }
             }
 
-            playNext();
+            backgroundPlayer.stop();
+            backgroundPlayer = undefined;
+
+            const possibleWinners = pads.filter((pad) =>
+                pad[finalDestination.category] === finalDestination.value
+            );
+            const winner = chooseRandom(possibleWinners, "winning pads for the final direction");
+            gameStatus.textContent = `Winning pad: ${winner.title.replace(/_/g, " ")}`;
+
+            await playAudio(winner.winningAudio).playback;
+            if (run !== currentRun) {
+                return;
+            }
+
+            await playAudio(winner.winningLineAudio).playback;
+            if (run !== currentRun) {
+                return;
+            }
+
+            const outro = chooseRandom(window.closing, "outro audio");
+            gameStatus.textContent = "Thanks for playing!";
+            const outroMusicPlayer = playAudio(outro.music, 0.5);
+            outroMusicPlayer.playback.catch((error) => handleGameError(run, error));
+
+            await wait(2000);
+            if (run !== currentRun) {
+                return;
+            }
+
+            const outroVoicePlayer = playAudio(outro.audio);
+            await Promise.all([outroMusicPlayer.playback, outroVoicePlayer.playback]);
+            if (run !== currentRun) {
+                return;
+            }
+
+            gameStatus.textContent = "Game complete. Press Play Game to play again.";
+        }
+
+        playButton.addEventListener("click", () => {
+            const run = ++currentRun;
+            stopCurrentPlayback();
+            gameStatus.textContent = "Playing intro...";
+
+            try {
+                const contextReady = getAudioContext().resume();
+                playGame(run, contextReady).catch((error) => handleGameError(run, error));
+            } catch (error) {
+                handleGameError(run, error);
+            }
         });
     </script>
 

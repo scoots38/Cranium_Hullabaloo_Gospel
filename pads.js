@@ -5,7 +5,7 @@ window.padData = [
         shape: "circle",
         pictureType: "prophet",
         winningAudio: "audio/prophets/president_oaks/oaks.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Oaks win.m4a',
     },
     {
         title: "joseph_smith",
@@ -13,7 +13,7 @@ window.padData = [
         shape: "square",
         pictureType: "prophet",
         winningAudio: "audio/prophets/joseph_smith/could_not_deny_it.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Joseph Smith win.m4a',
     },
     {
         title: "elder_causse",
@@ -21,7 +21,7 @@ window.padData = [
         shape: "triangle",
         pictureType: "prophet",
         winningAudio: "audio/prophets/elder_causse/causse_testimony.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Causse win.m4a',
     },
     {
         title: "elder_kearon",
@@ -29,7 +29,7 @@ window.padData = [
         shape: "triangle",
         pictureType: "prophet",
         winningAudio: "audio/prophets/elder_kearon/kearon_lift.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Kearon win.m4a',
     },
     
     {
@@ -38,7 +38,7 @@ window.padData = [
         shape: "square",
         pictureType: "scripture_hero",
         winningAudio: "audio/scripture_stories/army_of_helaman/our_mothers_knew_it.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Army win.m4a',
     },
     {
         title: "emma_smith",
@@ -46,7 +46,7 @@ window.padData = [
         shape: "circle",
         pictureType: "scripture_hero",
         winningAudio: "audio/scripture_stories/emma_smith/emma_hymns.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Emma Smith win.m4a',
     },
     {
         title: "jairus_daughter",
@@ -54,7 +54,7 @@ window.padData = [
         shape: "triangle",
         pictureType: "scripture_hero",
         winningAudio: "audio/scripture_stories/jesus_raises_jairus_daughter/jairus_combined.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Jairus win.m4a',
     },
     {
         title: "queen_esther",
@@ -62,7 +62,7 @@ window.padData = [
         shape: "circle",
         pictureType: "scripture_hero",
         winningAudio: "audio/scripture_stories/queen_esther/such_a_time.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Esther win.m4a',
     },
 
     {
@@ -71,7 +71,7 @@ window.padData = [
         shape: "square",
         pictureType: "temple",
         winningAudio: "audio/temples/idaho_falls/eyring_combined.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Idaho falls win.m4a',
     },
     {
         title: "mesa_az",
@@ -79,7 +79,7 @@ window.padData = [
         shape: "square",
         pictureType: "temple",
         winningAudio: "audio/temples/mesa_az/hinckley_quote.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Mesa az win.m4a',
     },
     {
         title: "raleigh",
@@ -87,7 +87,7 @@ window.padData = [
         shape: "circle",
         pictureType: "temple",
         winningAudio: "audio/temples/raleigh/fun_fact.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Raleigh win.m4a',
     },
     {
         title: "salt_lake",
@@ -95,7 +95,7 @@ window.padData = [
         shape: "triangle",
         pictureType: "temple",
         winningAudio: "audio/temples/salt_lake/nelson_quote.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Salt lake win.m4a',
     },
 
     {
@@ -103,8 +103,8 @@ window.padData = [
         color: "yellow",
         shape: "triangle",
         pictureType: "family_member",
-        winningAudio: "audio/family_members/britta/britta.mp3",
-        winningLineAudio: null,
+        winningAudio: "audio/family_members/britta/britta.m4a",
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Britta win.m4a',
     },
     {
         title: "kendyl",
@@ -112,7 +112,7 @@ window.padData = [
         shape: "circle",
         pictureType: "family_member",
         winningAudio: "audio/family_members/kendyl/kendyl.mp3",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Kendyl win.m4a',
     },
     {
         title: "brian",
@@ -120,23 +120,23 @@ window.padData = [
         shape: "square",
         pictureType: "family_member",
         winningAudio: "audio/family_members/brian/brian.wav",
-        winningLineAudio: null,
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Brian win.m4a',
     },
     {
         title: "andy",
         color: "blue",
         shape: "circle",
         pictureType: "family_member",
-        winningAudio: "audio/family_members/andy/andy.mp3",
-        winningLineAudio: null,
+        winningAudio: "audio/family_members/andy/andy.m4a",
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Andy win.m4a',
     },
     {
         title: "daniel",
         color: "yellow",
         shape: "square",
         pictureType: "family_member",
-        winningAudio: "audio/family_members/daniel/daniel.mp3",
-        winningLineAudio: null,
+        winningAudio: "audio/family_members/daniel/daniel.m4a",
+        winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Daniel win.m4a',
     },
 
 ];
@@ -157,7 +157,11 @@ window.movementMethods = [
 ];
 
 window.openingPhrase = [
-    { phrase: "Welcome to Gospel Hullabaloo!", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/Welcome to Gospel Hullabaloo!.m4a' },
+    { phrase: "Welcome to Gospel Hullabaloo!", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/Intro.m4a' },
+]
+
+window.closing = [
+    { phrase: "Thanks for playing!", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/Outro.m4a', music: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/Outro music.mp3' },
 ]
 
 window.destinationOptions = [
