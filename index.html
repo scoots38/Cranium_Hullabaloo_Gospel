@@ -383,6 +383,7 @@
         const testWinner = document.getElementById("testWinner");
         const testSetupStatus = document.getElementById("testSetupStatus");
         const activeAudio = new Map();
+        const audioPlayers = new Map();
         const activeTimers = new Map();
         let audioContext;
         let currentRun = 0;
@@ -545,15 +546,33 @@
             return audioContext;
         }
 
-        function playAudio(path, volume = VOICE_VOLUME, loop = false) {
-            const audio = new Audio(resolveAudioUrl(path));
-            audio.preload = "auto";
-            audio.loop = loop;
+        function getAudioPlayer(channel) {
+            if (audioPlayers.has(channel)) {
+                return audioPlayers.get(channel);
+            }
 
-            const source = audioContext.createMediaElementSource(audio);
-            const gain = audioContext.createGain();
+            const audio = new Audio();
+            audio.preload = "auto";
+            const source = getAudioContext().createMediaElementSource(audio);
+            const gain = getAudioContext().createGain();
+            source.connect(gain).connect(getAudioContext().destination);
+            const player = { audio, gain };
+            audioPlayers.set(channel, player);
+            return player;
+        }
+
+        function playAudio(path, volume = VOICE_VOLUME, loop = false, channel = "voice") {
+            const { audio, gain } = getAudioPlayer(channel);
+            const stopPrevious = activeAudio.get(audio);
+            if (stopPrevious) {
+                stopPrevious();
+            }
+
+            audio.pause();
+            audio.src = resolveAudioUrl(path);
+            audio.loop = loop;
             gain.gain.value = volume;
-            source.connect(gain).connect(audioContext.destination);
+            audio.load();
 
             let settled = false;
             let finish;
@@ -653,7 +672,7 @@
             const musicPath = testConfiguration
                 ? testConfiguration.backgroundMusic
                 : chooseRandom(backgroundMusic, "background music");
-            backgroundPlayer = playAudio(musicPath, MUSIC_VOLUME, true);
+            backgroundPlayer = playAudio(musicPath, MUSIC_VOLUME, true, "music");
             backgroundPlayer.playback.catch((error) => handleGameError(run, error));
 
             const directionCount = testConfiguration
@@ -719,7 +738,7 @@
                 ? window.closing[0]
                 : chooseRandom(window.closing, "outro audio");
             gameStatus.textContent = "Thanks for playing!";
-            const outroMusicPlayer = playAudio(outro.music, MUSIC_VOLUME);
+            const outroMusicPlayer = playAudio(outro.music, MUSIC_VOLUME, false, "music");
             outroMusicPlayer.playback.catch((error) => handleGameError(run, error));
 
             await wait(2000);
