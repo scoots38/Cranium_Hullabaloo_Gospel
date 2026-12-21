@@ -307,10 +307,31 @@ if __name__ == "__main__":
     # stitch_mp3s(to_combine, save_path)
 
     # mp4_path = "/Users/scott/Downloads/the-sons-of-helaman-go-forward-in-faith-eng-360p.mp4"
-    mp3_path = '/Users/scott/Downloads/When the Savior Comes Again Accompaniment.mp3'
+    mp3_paths = [
+        '/Users/scott/Downloads/We Thank Thee, O God, for a Prophet Accompaniment.mp3',
+        '/Users/scott/Downloads/High on the Mountain Top Accompaniment.mp3',
+        '/Users/scott/Downloads/Standing on the Promises Accompaniment.mp3',
+        '/Users/scott/Downloads/I Will Walk with Jesus Accompaniment.mp3',
+        '/Users/scott/Downloads/Go Tell It on the Mountain Accompaniment.mp3',
+        '/Users/scott/Downloads/Fun to Do Accompaniment.mp3',
+        '/Users/scott/Downloads/The Golden Plates Accompaniment.mp3',
+        '/Users/scott/Downloads/The Priesthood Is Restored Accompaniment.mp3'
+    ]
     # mp4_to_mp3_pydub(mp4_path, mp3_path)
-    output_path = "/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/when_the_savior_comes_again.mp3"
-    interactive_crop(mp3_path, output_path)
+    output_paths = [
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/we_thank_thee_o_god_for_a_prophet.mp3',
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/high_on_the_mountain_top.mp3',
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/standing_on_the_promises.mp3',
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/i_will_walk_with_jesus.mp3',
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/go_tell_it_on_the_mountain.mp3',
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/fun_to_do.mp3',
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/the_golden_plates.mp3',
+        '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/background_music/the_priesthood_is_restored.mp3'
+    ]
+    import shutil
+    for input_path, output_path in zip(mp3_paths, output_paths):
+        shutil.copy(input_path, output_path)
+        print(f"Copied {input_path} to {output_path}")
     
     # mp4_to_mp3_pydub(input_path, output_path)
 

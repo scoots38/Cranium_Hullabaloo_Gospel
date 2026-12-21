@@ -15,7 +15,9 @@
     <h1>Welcome to Gospel Hullabaloo!</h1>
     <button id="playButton">Play Game</button>
 
+    <script src="pads.js"></script>
     <script>
+        const pads = window.padData;
         const noises = [
             "audio/prophets/joseph_smith/could_not_deny_it.mp3",
             "audio/prophets/president_oaks/oaks.mp3",
@@ -24,8 +26,32 @@
             "audio/background_music/i_am_a_child_of_god.mp3",
             "audio/background_music/my_heavenly_father_loves_me.mp3",
             "audio/background_music/when_the_savior_comes_again.mp3",
+            "audio/background_music/fun_to_do.mp3",
+            "audio/background_music/go_tell_it_on_the_mountain.mp3",
+            "audio/background_music/high_on_the_mountain_top.mp3",
+            "audio/background_music/i_will_walk_with_jesus.mp3",
+            "audio/background_music/standing_on_the_promises.mp3",
+            "audio/background_music/the_golden_plates.mp3",
+            "audio/background_music/the_priesthood_is_restored.mp3",
+            "audio/background_music/we_thank_thee_o_god_for_a_prophet.mp3",
         ];
         let backgroundAudio;
+        let audioContext;
+
+        function playAudio(audio, volume) {
+            if (!audioContext) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContext();
+            }
+
+            const source = audioContext.createMediaElementSource(audio);
+            const gain = audioContext.createGain();
+            gain.gain.value = volume;
+            source.connect(gain).connect(audioContext.destination);
+
+            audioContext.resume();
+            audio.play();
+        }
 
         document.getElementById("playButton").addEventListener("click", function() {
             if (backgroundAudio) {
@@ -35,8 +61,7 @@
             const randomTrack = backgroundMusic[Math.floor(Math.random() * backgroundMusic.length)];
             backgroundAudio = new Audio(randomTrack);
             backgroundAudio.loop = true;
-            backgroundAudio.volume = 0.5;
-            backgroundAudio.play();
+            playAudio(backgroundAudio, 0.5);
 
             // Make a copy so we can shuffle it
             let shuffled = [...noises];
@@ -56,7 +81,7 @@
                 index++;
 
                 audio.addEventListener("ended", playNext);
-                audio.play();
+                playAudio(audio, 1);
             }
 
             playNext();
