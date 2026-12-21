@@ -146,7 +146,7 @@ window.roundConfig = {
 };
 
 window.movementMethods = [
-    { phrase: "Jump to", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/movement_methods/Crawl to.m4a' },
+    { phrase: "Jump to", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/movement_methods/Jump to.m4a' },
     { phrase: "Hop to", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/movement_methods/Hop to.m4a' },
     { phrase: "Walk to", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/movement_methods/Walk to.m4a' },
     { phrase: "Skip to", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/movement_methods/Skip to.m4a' },

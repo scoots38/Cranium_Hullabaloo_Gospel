@@ -135,6 +135,110 @@
             line-height: 1.45;
         }
 
+        .test-panel {
+            margin-top: 28px;
+            padding: 24px;
+            border: 1px solid #d9e1d7;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 6px 18px #23332d0d;
+            text-align: left;
+        }
+
+        .test-panel-heading,
+        .test-panel-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .test-panel-actions > label {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .test-panel h2,
+        .test-panel h3 {
+            margin: 0;
+            color: #294d3a;
+        }
+
+        .test-panel h2 {
+            font-size: 1.4rem;
+        }
+
+        .test-panel h3 {
+            margin: 24px 0 12px;
+            font-size: 1.05rem;
+        }
+
+        .test-panel-description,
+        #testSetupStatus {
+            color: #617168;
+            line-height: 1.5;
+        }
+
+        .test-panel label {
+            display: grid;
+            gap: 6px;
+            color: #40554a;
+            font-weight: 650;
+        }
+
+        .test-panel select {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 10px;
+            border: 1px solid #cbd6cc;
+            border-radius: 8px;
+            background: #fff;
+            color: #23332d;
+            font: inherit;
+        }
+
+        .test-direction-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #f5f7f3;
+        }
+
+        .test-panel button {
+            min-height: 40px;
+            padding: 8px 14px;
+            border: 1px solid #cbd6cc;
+            border-radius: 8px;
+            background: #fff;
+            color: #294d3a;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 650;
+        }
+
+        .test-panel button:hover {
+            background: #f0f5ef;
+        }
+
+        #runTestRound {
+            border-color: #34754c;
+            background: #34754c;
+            color: #fff;
+        }
+
+        #runTestRound:hover {
+            background: #2d6842;
+        }
+
+        #testSetupStatus {
+            min-height: 1.5em;
+            margin: 14px 0;
+        }
+
         @media (max-width: 760px) {
             .guide-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -153,6 +257,19 @@
 
             .guide-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .test-panel {
+                padding: 18px;
+            }
+
+            .test-direction-row {
+                grid-template-columns: 1fr;
+            }
+
+            .test-panel-actions {
+                align-items: stretch;
+                flex-direction: column;
             }
         }
 
@@ -174,6 +291,31 @@
         <section class="game-controls" aria-label="Game controls">
             <button id="playButton">Play Game</button>
             <p id="gameStatus" role="status" aria-live="polite">Ready to play.</p>
+        </section>
+
+        <section id="testPanel" class="test-panel" aria-labelledby="testPanelTitle" hidden>
+            <div class="test-panel-heading">
+                <h2 id="testPanelTitle">Test Round Setup</h2>
+                <button id="hideTestPanel" type="button">Close</button>
+            </div>
+            <p class="test-panel-description">Set every choice for one test round. Test rounds skip the 10-second waits. Press Option+Shift+T to hide this setup.</p>
+
+            <label>
+                Background music
+                <select id="testBackgroundMusic"></select>
+            </label>
+
+            <h3>Directions</h3>
+            <div id="testDirections"></div>
+            <div class="test-panel-actions">
+                <button id="addTestDirection" type="button">Add direction</button>
+                <label>
+                    Winning pad
+                    <select id="testWinner"></select>
+                </label>
+            </div>
+            <p id="testSetupStatus" role="status" aria-live="polite"></p>
+            <button id="runTestRound" type="button">Play Test Round</button>
         </section>
 
         <section class="pad-guide" aria-labelledby="padGuideTitle">
@@ -235,6 +377,11 @@
         ];
         const gameStatus = document.getElementById("gameStatus");
         const playButton = document.getElementById("playButton");
+        const testPanel = document.getElementById("testPanel");
+        const testBackgroundMusic = document.getElementById("testBackgroundMusic");
+        const testDirections = document.getElementById("testDirections");
+        const testWinner = document.getElementById("testWinner");
+        const testSetupStatus = document.getElementById("testSetupStatus");
         const activeAudio = new Map();
         const activeTimers = new Map();
         let audioContext;
@@ -252,6 +399,124 @@
             const choices = availableItems.length > 0 ? availableItems : items;
 
             return choices[Math.floor(Math.random() * choices.length)];
+        }
+
+        function populateSelect(select, items, getLabel) {
+            items.forEach((item, index) => {
+                const option = document.createElement("option");
+                option.value = String(index);
+                option.textContent = getLabel(item);
+                select.appendChild(option);
+            });
+        }
+
+        function formatPadTitle(title) {
+            const displayNames = {
+                army_of_helaman: "Army of Helaman",
+                jairus_daughter: "Jesus (Raising Jairus' daughter from the dead)",
+                mesa_az: "Mesa, Arizona",
+                raleigh: "Raleigh, North Carolina",
+            };
+
+            return displayNames[title] || title
+                .split("_")
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(" ");
+        }
+
+        function createTestDirectionRow() {
+            const row = document.createElement("div");
+            row.className = "test-direction-row";
+
+            const movementLabel = document.createElement("label");
+            movementLabel.textContent = "Movement method";
+            const movementSelect = document.createElement("select");
+            movementSelect.dataset.role = "movement";
+            populateSelect(movementSelect, movementMethods, (movement) => movement.phrase);
+            movementLabel.appendChild(movementSelect);
+
+            const destinationLabel = document.createElement("label");
+            destinationLabel.textContent = "Destination";
+            const destinationSelect = document.createElement("select");
+            destinationSelect.dataset.role = "destination";
+            populateSelect(destinationSelect, destinationOptions, (destination) => destination.phrase);
+            destinationSelect.addEventListener("change", updateTestWinnerOptions);
+            destinationLabel.appendChild(destinationSelect);
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Remove";
+            removeButton.addEventListener("click", () => {
+                row.remove();
+                updateTestDirectionControls();
+                updateTestWinnerOptions();
+            });
+
+            row.append(movementLabel, destinationLabel, removeButton);
+            return row;
+        }
+
+        function updateTestDirectionControls() {
+            const rows = testDirections.querySelectorAll(".test-direction-row");
+            rows.forEach((row) => {
+                row.querySelector("button").disabled = rows.length === 1;
+            });
+        }
+
+        function updateTestWinnerOptions() {
+            const rows = testDirections.querySelectorAll(".test-direction-row");
+            const lastRow = rows[rows.length - 1];
+            const selectedWinner = testWinner.value;
+            testWinner.replaceChildren();
+
+            if (!lastRow) {
+                testSetupStatus.textContent = "Add at least one direction.";
+                return;
+            }
+
+            const destinationIndex = Number(lastRow.querySelector('[data-role="destination"]').value);
+            const finalDestination = destinationOptions[destinationIndex];
+            const matchingPads = pads.filter((pad) =>
+                pad[finalDestination.category] === finalDestination.value
+            );
+
+            matchingPads.forEach((pad) => {
+                const option = document.createElement("option");
+                option.value = pad.title;
+                option.textContent = formatPadTitle(pad.title);
+                testWinner.appendChild(option);
+            });
+
+            if (matchingPads.some((pad) => pad.title === selectedWinner)) {
+                testWinner.value = selectedWinner;
+            }
+
+            testSetupStatus.textContent = `${matchingPads.length} winning pad${matchingPads.length === 1 ? "" : "s"} match the final destination.`;
+        }
+
+        function buildTestConfiguration() {
+            const rows = testDirections.querySelectorAll(".test-direction-row");
+            if (rows.length === 0) {
+                throw new Error("Add at least one direction.");
+            }
+
+            const directions = Array.from(rows, (row) => ({
+                movement: movementMethods[Number(row.querySelector('[data-role="movement"]').value)],
+                destination: destinationOptions[Number(row.querySelector('[data-role="destination"]').value)],
+            }));
+            const finalDestination = directions[directions.length - 1].destination;
+            const winner = pads.find((pad) => pad.title === testWinner.value);
+
+            if (!winner || winner[finalDestination.category] !== finalDestination.value) {
+                throw new Error("Choose a winning pad that matches the final destination.");
+            }
+
+            const selectedMusic = backgroundMusic[Number(testBackgroundMusic.value)];
+            if (!selectedMusic) {
+                throw new Error("Choose a background music track.");
+            }
+
+            return { backgroundMusic: selectedMusic, directions, winner };
         }
 
         function resolveAudioUrl(path) {
@@ -375,29 +640,40 @@
             console.error(error);
         }
 
-        async function playGame(run, contextReady) {
-            const intro = chooseRandom(window.openingPhrase, "opening audio");
+        async function playGame(run, contextReady, testConfiguration) {
+            const intro = testConfiguration
+                ? window.openingPhrase[0]
+                : chooseRandom(window.openingPhrase, "opening audio");
             const introPlayer = playAudio(intro.audio);
             await Promise.all([contextReady, introPlayer.playback]);
             if (run !== currentRun) {
                 return;
             }
 
-            const musicPath = chooseRandom(backgroundMusic, "background music");
+            const musicPath = testConfiguration
+                ? testConfiguration.backgroundMusic
+                : chooseRandom(backgroundMusic, "background music");
             backgroundPlayer = playAudio(musicPath, MUSIC_VOLUME, true);
             backgroundPlayer.playback.catch((error) => handleGameError(run, error));
 
-            const directionCount = chooseRandom(roundLengths, "round lengths");
+            const directionCount = testConfiguration
+                ? testConfiguration.directions.length
+                : chooseRandom(roundLengths, "round lengths");
             let finalDestination;
             let previousMovement;
             let previousDestination;
 
             for (let index = 0; index < directionCount; index++) {
-                const movement = chooseRandom(movementMethods, "movement methods", previousMovement);
-                finalDestination = chooseRandom(destinationOptions, "destinations", previousDestination);
+                const testDirection = testConfiguration && testConfiguration.directions[index];
+                const movement = testDirection
+                    ? testDirection.movement
+                    : chooseRandom(movementMethods, "movement methods", previousMovement);
+                finalDestination = testDirection
+                    ? testDirection.destination
+                    : chooseRandom(destinationOptions, "destinations", previousDestination);
                 previousMovement = movement;
                 previousDestination = finalDestination;
-                gameStatus.textContent = `Direction ${index + 1} of ${directionCount}`;
+                gameStatus.textContent = `${testConfiguration ? "Test " : ""}Direction ${index + 1} of ${directionCount}`;
 
                 await playAudio(movement.audio).playback;
                 if (run !== currentRun) {
@@ -410,9 +686,11 @@
                 }
 
                 gameStatus.textContent = "Follow the direction.";
-                await wait(10000);
-                if (run !== currentRun) {
-                    return;
+                if (!testConfiguration) {
+                    await wait(10000);
+                    if (run !== currentRun) {
+                        return;
+                    }
                 }
             }
 
@@ -422,7 +700,9 @@
             const possibleWinners = pads.filter((pad) =>
                 pad[finalDestination.category] === finalDestination.value
             );
-            const winner = chooseRandom(possibleWinners, "winning pads for the final direction");
+            const winner = testConfiguration
+                ? testConfiguration.winner
+                : chooseRandom(possibleWinners, "winning pads for the final direction");
             gameStatus.textContent = `Winning pad: ${winner.title.replace(/_/g, " ")}`;
 
             await playAudio(winner.winningAudio).playback;
@@ -435,7 +715,9 @@
                 return;
             }
 
-            const outro = chooseRandom(window.closing, "outro audio");
+            const outro = testConfiguration
+                ? window.closing[0]
+                : chooseRandom(window.closing, "outro audio");
             gameStatus.textContent = "Thanks for playing!";
             const outroMusicPlayer = playAudio(outro.music, MUSIC_VOLUME);
             outroMusicPlayer.playback.catch((error) => handleGameError(run, error));
@@ -454,18 +736,57 @@
             gameStatus.textContent = "Game complete. Press Play Game to play again.";
         }
 
-        playButton.addEventListener("click", () => {
+        function startGame(testConfiguration) {
             const run = ++currentRun;
             stopCurrentPlayback();
-            gameStatus.textContent = "Playing intro...";
+            gameStatus.textContent = testConfiguration ? "Playing test round..." : "Playing intro...";
 
             try {
                 const contextReady = getAudioContext().resume();
-                playGame(run, contextReady).catch((error) => handleGameError(run, error));
+                playGame(run, contextReady, testConfiguration).catch((error) => handleGameError(run, error));
             } catch (error) {
                 handleGameError(run, error);
             }
+        }
+
+        playButton.addEventListener("click", () => startGame());
+
+        document.addEventListener("keydown", (event) => {
+            if (event.altKey && event.shiftKey && event.code === "KeyT" && !event.repeat) {
+                event.preventDefault();
+                testPanel.hidden = !testPanel.hidden;
+                if (!testPanel.hidden) {
+                    testBackgroundMusic.focus();
+                }
+            }
         });
+
+        document.getElementById("hideTestPanel").addEventListener("click", () => {
+            testPanel.hidden = true;
+        });
+
+        document.getElementById("addTestDirection").addEventListener("click", () => {
+            testDirections.appendChild(createTestDirectionRow());
+            updateTestDirectionControls();
+            updateTestWinnerOptions();
+        });
+
+        document.getElementById("runTestRound").addEventListener("click", () => {
+            try {
+                const testConfiguration = buildTestConfiguration();
+                testSetupStatus.textContent = "Playing the configured test round.";
+                startGame(testConfiguration);
+            } catch (error) {
+                testSetupStatus.textContent = error.message;
+            }
+        });
+
+        populateSelect(testBackgroundMusic, backgroundMusic, (path) =>
+            path.split("/").pop().replace(/\.mp3$/i, "").replace(/_/g, " ")
+        );
+        testDirections.appendChild(createTestDirectionRow());
+        updateTestDirectionControls();
+        updateTestWinnerOptions();
     </script>
 
 </body>
