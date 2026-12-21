@@ -241,12 +241,17 @@
         let currentRun = 0;
         let backgroundPlayer;
 
-        function chooseRandom(items, description) {
+        function chooseRandom(items, description, previousChoice) {
             if (!Array.isArray(items) || items.length === 0) {
                 throw new Error(`No ${description} are configured.`);
             }
 
-            return items[Math.floor(Math.random() * items.length)];
+            const availableItems = previousChoice === undefined
+                ? items
+                : items.filter((item) => item !== previousChoice);
+            const choices = availableItems.length > 0 ? availableItems : items;
+
+            return choices[Math.floor(Math.random() * choices.length)];
         }
 
         function resolveAudioUrl(path) {
@@ -384,10 +389,14 @@
 
             const directionCount = chooseRandom(roundLengths, "round lengths");
             let finalDestination;
+            let previousMovement;
+            let previousDestination;
 
             for (let index = 0; index < directionCount; index++) {
-                const movement = chooseRandom(movementMethods, "movement methods");
-                finalDestination = chooseRandom(destinationOptions, "destinations");
+                const movement = chooseRandom(movementMethods, "movement methods", previousMovement);
+                finalDestination = chooseRandom(destinationOptions, "destinations", previousDestination);
+                previousMovement = movement;
+                previousDestination = finalDestination;
                 gameStatus.textContent = `Direction ${index + 1} of ${directionCount}`;
 
                 await playAudio(movement.audio).playback;
