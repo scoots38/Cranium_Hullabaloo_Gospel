@@ -218,6 +218,8 @@
         const movementMethods = window.movementMethods;
         const destinationOptions = window.destinationOptions;
         const roundLengths = window.roundConfig.directionCountOptions;
+        const VOICE_VOLUME = 1.5;
+        const MUSIC_VOLUME = 0.18;
         const backgroundMusic = [
             "audio/background_music/i_am_a_child_of_god.mp3",
             "audio/background_music/my_heavenly_father_loves_me.mp3",
@@ -273,7 +275,7 @@
             return audioContext;
         }
 
-        function playAudio(path, volume = 1, loop = false) {
+        function playAudio(path, volume = VOICE_VOLUME, loop = false) {
             const audio = new Audio(resolveAudioUrl(path));
             audio.preload = "auto";
             audio.loop = loop;
@@ -377,7 +379,7 @@
             }
 
             const musicPath = chooseRandom(backgroundMusic, "background music");
-            backgroundPlayer = playAudio(musicPath, 0.5, true);
+            backgroundPlayer = playAudio(musicPath, MUSIC_VOLUME, true);
             backgroundPlayer.playback.catch((error) => handleGameError(run, error));
 
             const directionCount = chooseRandom(roundLengths, "round lengths");
@@ -426,7 +428,7 @@
 
             const outro = chooseRandom(window.closing, "outro audio");
             gameStatus.textContent = "Thanks for playing!";
-            const outroMusicPlayer = playAudio(outro.music, 0.5);
+            const outroMusicPlayer = playAudio(outro.music, MUSIC_VOLUME);
             outroMusicPlayer.playback.catch((error) => handleGameError(run, error));
 
             await wait(2000);
