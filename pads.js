@@ -103,7 +103,7 @@ window.padData = [
         color: "yellow",
         shape: "triangle",
         pictureType: "family_member",
-        winningAudio: "audio/family_members/britta/britta.m4a",
+        winningAudio: "audio/family_members/britta/britta.mp3",
         winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Britta win.m4a',
     },
     {
@@ -127,7 +127,7 @@ window.padData = [
         color: "blue",
         shape: "circle",
         pictureType: "family_member",
-        winningAudio: "audio/family_members/andy/andy.m4a",
+        winningAudio: "audio/family_members/andy/andy.mp3",
         winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Andy win.m4a',
     },
     {
@@ -135,7 +135,7 @@ window.padData = [
         color: "yellow",
         shape: "square",
         pictureType: "family_member",
-        winningAudio: "audio/family_members/daniel/daniel.m4a",
+        winningAudio: "audio/family_members/daniel/daniel.mp3",
         winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Daniel win.m4a',
     },
 
@@ -158,6 +158,10 @@ window.movementMethods = [
 
 window.openingPhrase = [
     { phrase: "Welcome to Gospel Hullabaloo!", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/Intro.m4a' },
+]
+
+window.endRound = [
+    { phrase: "Round complete!", audio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/End round.m4a' }
 ]
 
 window.closing = [

@@ -729,6 +729,13 @@
             backgroundPlayer.stop();
             backgroundPlayer = undefined;
 
+            const endRound = window.endRound[0];
+            gameStatus.textContent = endRound.phrase;
+            await playAudio(endRound.audio).playback;
+            if (run !== currentRun) {
+                return;
+            }
+
             const possibleWinners = pads.filter((pad) =>
                 pad[finalDestination.category] === finalDestination.value
             );

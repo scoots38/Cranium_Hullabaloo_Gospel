@@ -1,4 +1,6 @@
 
+from __future__ import annotations
+
 import numpy as np
 import matplotlib.pyplot as plt
 import sounddevice as sd
@@ -294,6 +296,32 @@ def m4a_to_mp3(input_path, save_path):
     print(f"Successfully converted to MP3: {save_path}")
     print(f"Duration: {len(audio) / 1000:.2f} seconds")
 
+from pathlib import Path
+from pydub import AudioSegment
+
+
+def mov_to_mp3(
+    mov_path: str | Path,
+    mp3_path: str | Path | None = None,
+    bitrate: str = "192k",
+) -> Path:
+  """Extract the audio track from a .mov file and save it as an .mp3."""
+  src = Path(mov_path).expanduser().resolve()
+  if not src.is_file():
+    raise FileNotFoundError(f"Input file not found: {src}")
+
+  dst = (
+      Path(mp3_path).expanduser().resolve()
+      if mp3_path is not None
+      else src.with_suffix(".mp3")
+  )
+  dst.parent.mkdir(parents=True, exist_ok=True)
+
+  audio = AudioSegment.from_file(src, format="mov")
+  audio.export(dst, format="mp3", bitrate=bitrate)
+  return dst
+
+
 
 if __name__ == "__main__":
 
@@ -335,9 +363,13 @@ if __name__ == "__main__":
     
     # mp4_to_mp3_pydub(input_path, output_path)
 
-    input_path = '/Users/scott/Downloads/We Are All Enlisted Accompaniment.mp3'
-    output_path = '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/Outro music.mp3'
-    interactive_crop(input_path, output_path)
+    interactive_crop('/Users/scott/Downloads/britta.mp3', '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/family_members/britta/britta.mp3')
+    # interactive_crop('/Users/scott/Downloads/andy.mp3', '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/family_members/andy/andy.mp3')
+    # interactive_crop('/Users/scott/Downloads/daniel.mp3', '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/family_members/daniel/daniel.mp3')
+
+    # input_path = '/Users/scott/Downloads/We Are All Enlisted Accompaniment.mp3'
+    # output_path = '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/Outro music.mp3'
+    # interactive_crop(input_path, output_path)
 
     # input_path = "/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/temples/raleigh/fun_fact.m4a"
     # save_path = "/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/temples/raleigh/fun_fact.mp3"
