@@ -51,7 +51,7 @@ window.padData = [
     {
         title: "jairus_daughter",
         color: "green",
-        shape: "triangle",
+        shape: "circle",
         pictureType: "scripture_hero",
         winningAudio: "audio/scripture_stories/jesus_raises_jairus_daughter/jairus_combined.mp3",
         winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Jairus win.m4a',
@@ -59,7 +59,7 @@ window.padData = [
     {
         title: "queen_esther",
         color: "purple",
-        shape: "circle",
+        shape: "triangle",
         pictureType: "scripture_hero",
         winningAudio: "audio/scripture_stories/queen_esther/such_a_time.mp3",
         winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Esther win.m4a',
@@ -117,7 +117,7 @@ window.padData = [
     {
         title: "brian",
         color: "green",
-        shape: "square",
+        shape: "triangle",
         pictureType: "family_member",
         winningAudio: "audio/family_members/brian/brian.wav",
         winningLineAudio: '/Users/scott/Documents/Gospel_Hullaballoo/Cranium_Hullabaloo_Gospel/audio/winning_lines/Brian win.m4a',
